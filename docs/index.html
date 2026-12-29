@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="es" data-puerta="internet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e3e3e3">
+<meta name="format-detection" content="telephone=no">
+<meta name="mesa-huella" content="e2faa38ea1">
+<title>Anotar · Mesa de proyectos</title>
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="description" content="Apuntes con foto para tus proyectos de Mesa de proyectos, aunque la compu esté apagada.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anotar">
+<style>/* Mesa de proyectos · página para anotar desde el celular. Mismo lenguaje que la plataforma: gris a azul, recuadros redondos, negro para lo activo. */
+@font-face { font-family: "Urbanist UI"; src: url(Urbanist-400.ttf); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Urbanist UI"; src: url(Urbanist-600.ttf); font-weight: 600; font-display: swap; }
+:root { --tinta: #0d0e10; --suave: #565b66; --linea: #d5dbe7; --pastilla: #e8edf6; --rojo: #b94a4a; --ui: "Urbanist UI", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; background: linear-gradient(172deg, #e3e3e3 0%, #d9dce2 38%, #b9c6e0 100%) fixed; color: var(--tinta);
+  font: 400 16px/1.45 var(--ui); -webkit-font-smoothing: antialiased; padding: 0 max(14px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+
+#cabeza { display: flex; align-items: center; gap: 9px; max-width: 560px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 2px 12px; }
+#cabeza img { border-radius: 50%; flex: none; }
+#cabeza .marca { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 15px; letter-spacing: .01em; white-space: nowrap; }
+#estado { flex: none; margin-left: auto; min-height: 34px; padding: 0 12px; border: 0; border-radius: 17px; background: rgba(255,255,255,.62); font-size: 13.5px; line-height: 1; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+#estado i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--tinta); flex: none; }
+#estado.si i { background: var(--tinta); }
+#estado b { font-weight: 600; }
+
+#app { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
+.espera { color: var(--suave); padding: 30px 4px; }
+.tarjeta { display: grid; gap: 12px; padding: 18px 18px 16px; border-radius: 26px; background: rgba(255,255,255,.82); }
+.tarjeta h1, .elige h1 { font: 600 25px/1.15 var(--ui); letter-spacing: -.01em; }
+.tarjeta h2 { font: 600 18px/1.25 var(--ui); }
+.ayuda { color: var(--suave); font-size: 14.5px; }
+.ayuda:empty { display: none; }
+.vacio { color: var(--suave); padding: 6px 4px; }
+.error { color: var(--rojo); font-size: 14.5px; }
+
+textarea, input:not([type=file]) { width: 100%; border: 1.5px solid transparent; border-radius: 16px; background: #f1f3f8; padding: 12px 14px; font-size: 17px; line-height: 1.4; outline: none; }
+textarea { display: block; resize: none; min-height: 100px; }
+textarea:focus, input:focus { border-color: var(--tinta); background: #fff; }
+::placeholder { color: #8a8f9a; }
+
+.pri, .sec { min-height: 48px; padding: 0 20px; border: 0; border-radius: 24px; font-size: 16px; line-height: 1; }
+.pri { background: var(--tinta); color: #fff; font-weight: 600; }
+.pri:active { background: #2b2e35; }
+.sec { background: var(--pastilla); }
+.sec:active { background: #d8e2f1; }
+.pri:disabled, .sec:disabled { opacity: .45; }
+.pie { display: flex; gap: 8px; align-items: center; }
+.pie .pri { margin-left: auto; }
+.pie.manda { flex-direction: column-reverse; align-items: stretch; }   /* «Mandar a mi compu» arriba, a todo lo ancho; «Guardar el archivo» debajo */
+.pie.manda .pri { margin-left: 0; }
+.lnk { border: 0; background: none; padding: 8px 2px; font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; color: var(--tinta); }
+.lnk.salir { justify-self: center; color: var(--suave); }
+.peligro { color: var(--rojo) !important; font-weight: 600; }
+
+.tipos { display: flex; flex-wrap: wrap; gap: 7px; }
+.tipos button { min-height: 38px; padding: 0 15px; border: 0; border-radius: 19px; background: var(--pastilla); font-size: 15px; line-height: 1; }
+.tipos button[aria-pressed=true] { background: var(--tinta); color: #fff; font-weight: 600; }
+
+.fotos { display: flex; flex-wrap: wrap; gap: 8px; }
+.fotos:empty { display: none; }
+.fotos span { position: relative; display: block; }
+.fotos img { display: block; width: 84px; height: 84px; object-fit: cover; border-radius: 14px; background: #dfe4ee; }
+.fotos [data-quita] { position: absolute; top: -7px; right: -7px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--tinta); color: #fff; font-size: 18px; line-height: 1; }
+.nota .fotos img { width: 100%; max-width: 420px; height: auto; max-height: 420px; object-fit: contain; }
+.nota.enfila .fotos img { width: 84px; height: 84px; object-fit: cover; }
+
+/* elegir proyecto */
+.elige { display: grid; gap: 9px; }
+.elige h1 { padding: 6px 4px 6px; }
+.proy { display: grid; gap: 3px; text-align: left; padding: 15px 18px; border: 0; border-radius: 22px; background: rgba(255,255,255,.82); }
+.proy b { font: 600 18px/1.25 var(--ui); overflow-wrap: anywhere; }
+.proy span { color: var(--suave); font-size: 14px; }
+.proy[aria-current=true] { background: var(--tinta); color: #fff; }
+.proy[aria-current=true] span { color: #c9cfdb; }
+
+/* el proyecto */
+.titulo { display: grid; gap: 2px; text-align: left; border: 0; background: none; padding: 4px 4px 0; }
+.titulo span { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+.titulo b { font: 600 27px/1.12 var(--ui); letter-spacing: -.015em; overflow-wrap: anywhere; }
+.titulo i { font-style: normal; font-size: 14px; color: var(--suave); text-decoration: underline; text-underline-offset: 3px; }
+.sin-red { padding: 11px 16px; border-radius: 18px; background: var(--tinta); color: #fff; font-size: 14.5px; }
+.invita { background: rgba(255,255,255,.5); }
+.invita p { color: var(--suave); font-size: 15px; }
+
+.lista { display: grid; gap: 9px; padding-top: 4px; }
+.lista-cab { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px; }
+.lista-cab h2 { font: 600 18px/1.2 var(--ui); }
+.dia { font: 400 13px/1.2 var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--suave); padding: 8px 4px 0; }
+.nota { display: grid; gap: 7px; padding: 13px 16px 14px; border-radius: 20px; background: rgba(255,255,255,.82); }
+.nota.enfila { background: rgba(255,255,255,.5); outline: 1.5px dashed #9aa3b5; outline-offset: -1.5px; }
+.nota.conerror { outline-color: var(--rojo); }
+.nota header { display: flex; align-items: center; gap: 9px; min-height: 28px; }
+.nota .tipo { font-weight: 600; font-size: 14px; }
+.nota time, .nota .de { color: var(--suave); font-size: 13.5px; }
+.nota .mas { margin-left: auto; width: 40px; height: 32px; border: 0; border-radius: 16px; background: none; font-size: 22px; line-height: .6; }
+.nota .mas[aria-expanded=true] { background: var(--pastilla); }
+.nota .preg { color: var(--suave); font-size: 14.5px; }
+.nota .txt { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16.5px; }
+.nota .acc { display: flex; flex-wrap: wrap; gap: 7px; padding-top: 2px; }
+.nota .acc button { min-height: 38px; padding: 0 15px; border: 0; border-radius: 19px; background: var(--pastilla); font-size: 15px; }
+.nota .corrige { min-height: 80px; }
+
+/* cuando te presentan el proyecto */
+.guia { gap: 12px; padding-top: 16px; }
+.avance { height: 5px; border-radius: 3px; background: var(--pastilla); overflow: hidden; }
+.avance i { display: block; height: 100%; border-radius: 3px; background: var(--tinta); transition: width .25s ease; }
+.cuenta { color: var(--suave); font-size: 14px; overflow-wrap: anywhere; }
+.guia h1 { font-size: 27px; }
+.guia textarea { min-height: 150px; }
+.fin p, .filav p { font-size: 16.5px; }
+
+/* lo que falta de enviar */
+.pend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pend li { display: grid; gap: 2px; padding: 11px 14px; border-radius: 16px; background: #f1f3f8; }
+.pend b { font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--suave); font-weight: 400; }
+.pend b:empty { display: none; }
+.pend span { overflow-wrap: anywhere; }
+.pend em { font-style: normal; color: var(--rojo); font-size: 14px; }
+.pend .lnk { justify-self: start; padding: 4px 0 0; }
+
+.enlazar input { font-size: 30px; letter-spacing: .12em; text-align: center; font-weight: 600; padding: 14px; }
+
+/* la página suelta (en internet): lo que falta de mandar a la compu */
+button.sin-red { display: block; width: 100%; border: 0; text-align: left; line-height: 1.35; }
+.filav h2 { padding-top: 8px; }
+.como { font-size: 15px; }
+.como summary { font-weight: 600; padding: 4px 0; }
+.como ol { margin: 8px 0 0; padding-left: 20px; }
+.como li { margin: 0 0 7px; }
+
+#aviso { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px); max-width: min(520px, calc(100vw - 28px)); padding: 12px 18px; border-radius: 22px;
+  background: var(--tinta); color: #fff; font-size: 15px; line-height: 1.35; opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 9; overflow-wrap: anywhere; text-align: center; }
+#aviso.ve { opacity: 1; transform: translate(-50%, 0); }
+#aviso.error { background: var(--rojo); }
+@media (prefers-reduced-motion: reduce) { #aviso, .avance i { transition: none; } }
+</style>
+</head>
+<body>
+<header id="cabeza">
+  <img src="icono-192.png" alt="" width="30" height="30">
+  <span class="marca">Mesa de proyectos</span>
+  <button type="button" id="estado" aria-live="polite"></button>
+</header>
+<main id="app"><p class="espera">Abriendo…</p></main>
+<div id="aviso" role="status" aria-live="polite"></div>
+<input type="file" id="f-camara" accept="image/*" capture="environment" hidden>
+<input type="file" id="f-galeria" accept="image/*" multiple hidden>
+<script>// Mesa de proyectos · la página para anotar desde el celular (2026-12-29). La sirve movil.py, metida dentro de movil.html.
+// Solo anota: se elige o se crea un proyecto, se escriben apuntes con foto y se contestan las preguntas de cuando te presentan
+// un proyecto. Todo se guarda primero en el teléfono (una fila) y de ahí va a la compu; sin conexión, la fila espera.
+// Escrita para navegadores de teléfono de varios años: sin módulos, sin «?.» ni «??».
+//
+// La misma página vive de dos maneras. «En casa» la sirve la compu en la red Wi-Fi y cada apunte viaja solo. «Suelta» vive en
+// internet (data-puerta="internet"), abre aunque la compu esté apagada y no habla con ella: lo anotado se queda en el teléfono y
+// «Mandar a mi compu» lo saca en UN archivo por la hoja de compartir (a Google Drive, por lo general); la compu lo recoge al abrir
+// Mesa de proyectos (buzon.py).
+(function () {
+"use strict";
+
+var SUELTO = document.documentElement.getAttribute("data-puerta") === "internet";
+var HUELLA = (document.querySelector('meta[name="mesa-huella"]') || {}).content || "";
+var TIPOS = { nota: "Nota", idea: "Idea", observacion: "Observación", duda: "Duda", pendiente: "Pendiente", decision: "Decisión" };
+var AYUDA = { nota: "Algo que quieres tener a la mano.", idea: "En la compu dices después si la usaste o la descartaste.",
+  observacion: "Lo que te marcaron en una revisión: queda abierta hasta que la atiendas.", duda: "Queda abierta hasta que la resuelvas.",
+  pendiente: "Pasa a la lista de pendientes del proyecto.", decision: "Pasa a las decisiones del proyecto, con la fecha de hoy." };
+var MODOS = { arquitectura: "Arquitectura", industrial: "Diseño industrial" };
+// Las preguntas de cuando te presentan el proyecto. «c» es la casilla del Arranque a la que la compu sabe llevar la respuesta
+// (static/apuntes.js, AP_DESTINOS); lo que no tiene casilla propia se junta en la consigna del proyecto.
+var GUIA = {
+  arquitectura: [
+    { c: "que", q: "¿Qué se va a proyectar?", a: "El género del edificio y el tema, como te lo dijeron." },
+    { c: "quien", q: "¿Quién lo encarga?", a: "Quién lo pide o para quién es: el taller, un cliente, una institución." },
+    { c: "donde", q: "¿Dónde es?", a: "La dirección, la colonia o las señas del terreno. Si enseñan un plano o una foto del predio, tómale foto." },
+    { c: "usuarios", q: "¿Quién lo va a usar?", a: "Quiénes y cuántos: edades, qué hacen ahí, a qué horas." },
+    { c: "programa", q: "¿Qué debe tener?", a: "Los espacios que pidieron y sus medidas o áreas, si las dieron." },
+    { c: "intenciones", q: "¿Qué se quiere lograr?", a: "Lo que el proyecto tiene que resolver o provocar. Lo que más repitieron." },
+    { c: "limites", q: "¿Qué condiciones pusieron?", a: "Presupuesto, niveles, materiales, reglamento, lo que no se puede." },
+    { c: "entrega", q: "¿Qué hay que entregar?", a: "Láminas, maqueta, documento; formato y tamaño." },
+    { c: "fecha", q: "¿Para cuándo es la entrega?", a: "Si hay revisiones antes, anótalas en la pregunta que sigue.", fecha: true },
+    { c: "otros", q: "¿Qué no quieres olvidar?", a: "Fechas de revisión, dudas, ideas que se te ocurrieron, lo que dijo alguien más." }
+  ],
+  industrial: [
+    { c: "que", q: "¿Qué producto es?", a: "Dilo como te lo dijeron. Se afina después." },
+    { c: "actividad", q: "¿En qué actividad se usa?", a: "Lo que la gente hace con él: la actividad importa más que el objeto." },
+    { c: "usuarios", q: "¿Quién lo usa?", a: "Edades, fuerza, si lo usa una persona o varias." },
+    { c: "donde", q: "¿Dónde se usa?", a: "El lugar pone condiciones: espacio, piso, luz, humedad, limpieza." },
+    { c: "limites", q: "¿Con qué se puede hacer?", a: "Materiales, procesos, taller disponible, presupuesto, lo que no se puede." },
+    { c: "premisas", q: "¿Qué es lo que más importa?", a: "Lo que el producto tiene que cumplir sí o sí." },
+    { c: "entrega", q: "¿Qué hay que entregar?", a: "Prototipo, láminas, planos, documento; formato y tamaño." },
+    { c: "fecha", q: "¿Para cuándo es la entrega?", a: "Si hay revisiones antes, anótalas en la pregunta que sigue.", fecha: true },
+    { c: "otros", q: "¿Qué no quieres olvidar?", a: "Fechas de revisión, dudas, ideas que se te ocurrieron, lo que dijo alguien más." }
+  ]
+};
+var MAX_FOTOS = 6;
+
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+var dos = function (n) { return (n < 10 ? "0" : "") + n; };
+var ahora = function () { var d = new Date(); return d.getFullYear() + "-" + dos(d.getMonth() + 1) + "-" + dos(d.getDate()) + "T" + dos(d.getHours()) + ":" + dos(d.getMinutes()) + ":" + dos(d.getSeconds()); };
+var azar = function (n) { var s = ""; while (s.length < n) s += Math.random().toString(36).slice(2); return s.slice(0, n); };
+var llaveNueva = function () { return "c" + Date.now().toString(36) + azar(6); };
+var esTemp = function (id) { return String(id || "").charAt(0) === "_"; };   // un proyecto creado aquí que la compu todavía no conoce
+// un nombre sin mayúsculas, acentos ni signos, para saber si dos son el mismo (la compu compara igual: buzon.llano)
+var llano = function (t) {
+  t = String(t || "").toLowerCase();
+  try { t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) { /* navegador viejo: se compara con acentos */ }
+  return t.replace(/[^a-z0-9]+/g, " ").replace(/^ | $/g, "");
+};
+// la caja de texto crece con lo que se escribe, hasta un tope; solo entonces enseña su barra
+var alto = function (t, tope) { t.style.height = "auto"; var h = t.scrollHeight + 4; t.style.height = Math.min(tope, h) + "px"; t.style.overflowY = h > tope ? "auto" : "hidden"; };
+
+// lo chico se guarda en localStorage (puede no haber: navegación privada); la fila, con sus fotos, en IndexedDB
+var caja = {
+  lee: function (k, omision) { try { var v = localStorage.getItem("mesa." + k); return v == null ? omision : JSON.parse(v); } catch (e) { return omision; } },
+  pon: function (k, v) { try { localStorage.setItem("mesa." + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  quita: function (k) { try { localStorage.removeItem("mesa." + k); } catch (e) { /* sin almacén */ } }
+};
+
+var fila = (function () {
+  var bd = null, sinBd = false;
+  function abrir() {
+    return new Promise(function (ok) {
+      if (bd || sinBd) return ok(bd);
+      var pide;
+      try { pide = indexedDB.open("mesa-anotar", 1); } catch (e) { sinBd = true; return ok(null); }
+      pide.onupgradeneeded = function () { pide.result.createObjectStore("fila", { keyPath: "k", autoIncrement: true }); };
+      pide.onsuccess = function () { bd = pide.result; ok(bd); };
+      pide.onerror = pide.onblocked = function () { sinBd = true; ok(null); };
+    });
+  }
+  function con(modo, fn) {
+    return abrir().then(function (b) {
+      if (!b) return { sin: true };
+      return new Promise(function (ok, mal) {
+        var t = b.transaction("fila", modo), r = fn(t.objectStore("fila"));
+        t.oncomplete = function () { ok({ valor: r ? r.result : undefined }); };
+        t.onerror = t.onabort = function () { mal(t.error || new Error("No se pudo guardar en el teléfono.")); };
+      });
+    });
+  }
+  var plan = function () { return caja.lee("fila", []); };   // sin IndexedDB: la fila va en localStorage (las fotos pueden no caber)
+  return {
+    todas: function () { return con("readonly", function (s) { return s.getAll(); }).then(function (r) { return r.sin ? plan() : (r.valor || []).sort(function (a, b) { return a.k - b.k; }); }, function () { return plan(); }); },
+    mete: function (op) {
+      return con("readwrite", function (s) { var c = {}; for (var x in op) if (x !== "k") c[x] = op[x]; return s.add(c); }).then(function (r) {
+        if (!r.sin) return r.valor;
+        var l = plan(), k = Date.now() * 100 + Math.floor(Math.random() * 100); op.k = k; l.push(op);
+        if (!caja.pon("fila", l)) throw new Error("No hay espacio en el teléfono.");
+        return k;
+      });
+    },
+    cambia: function (op) {
+      return con("readwrite", function (s) { return s.put(op); }).then(function (r) {
+        if (r.sin) { caja.pon("fila", plan().map(function (o) { return o.k === op.k ? op : o; })); }
+      }, function () { /* se queda como estaba */ });
+    },
+    saca: function (k) {
+      return con("readwrite", function (s) { return s.delete(k); }).then(function (r) {
+        if (r.sin) caja.pon("fila", plan().filter(function (o) { return o.k !== k; }));
+      }, function () { /* se reintenta después */ });
+    }
+  };
+})();
+
+var M = { llave: "", conectado: null, proyectos: [], pid: "", notas: [], fila: [], vista: "", tipo: "nota", fotos: [], mandando: false, volando: null,
+  nueva: false, abierta: "", corrige: "", modoNuevo: "arquitectura", compu: "", creados: 0, suelto: SUELTO, paquete: null, bajado: null };
+var app = $("#app");
+
+// ------------------------------------------------------------------ avisos y estado
+var relojAviso = 0;
+function aviso(texto, error, ms) {
+  var a = $("#aviso"); a.textContent = texto; a.className = "ve" + (error ? " error" : "");
+  clearTimeout(relojAviso); relojAviso = setTimeout(function () { a.className = ""; }, ms || (error ? 6000 : 3200));
+}
+// suelta, lo que ya salió en un archivo se queda en la fila (marcado «ido») para verlo y poder mandarlo otra vez: no cuenta
+function porEnviar() { return SUELTO ? M.fila.filter(function (o) { return !o.ido; }).length : M.fila.length; }
+function pintaEstado() {
+  var b = $("#estado"), n = porEnviar();
+  if (SUELTO) {
+    b.hidden = false; b.className = n ? "no" : "si";
+    b.innerHTML = '<i></i>' + (n ? '<b>' + n + '</b> por mandar' : "Al día");
+    var x = $("#ir-manda"); if (x) { x.hidden = !n; x.textContent = n === 1 ? "1 apunte sin mandar a tu compu · Mandar" : n + " sin mandar a tu compu · Mandar"; }
+    return;
+  }
+  if (!M.llave) { b.textContent = ""; b.hidden = true; return; }
+  b.hidden = false;
+  b.className = M.conectado ? "si" : "no";
+  b.innerHTML = '<i></i>' + (M.conectado === null ? "Buscando la compu…" : M.conectado ? "Con la compu" : "Sin conexión") + (n ? ' · <b>' + n + '</b> por enviar' : "");
+}
+function ponConexion(si) { if (M.conectado !== si) { M.conectado = si; pintaEstado(); var x = $("#sin-red"); if (x) x.hidden = !!si; } }
+
+// ------------------------------------------------------------------ hablar con la compu
+function pide(ruta, cuerpo, ms) {
+  var ctl = typeof AbortController === "function" ? new AbortController() : null;
+  var reloj = ctl ? setTimeout(function () { ctl.abort(); }, ms || 8000) : 0;
+  var cabezas = { "X-Mesa-Llave": M.llave };
+  if (cuerpo) cabezas["Content-Type"] = "application/json";
+  return fetch(ruta, { method: cuerpo ? "POST" : "GET", headers: cabezas, body: cuerpo ? JSON.stringify(cuerpo) : undefined, signal: ctl ? ctl.signal : undefined, cache: "no-store" })
+    .then(function (r) {
+      clearTimeout(reloj);
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) { var e = new Error(d.error || "La compu contestó con un error (" + r.status + ")."); e.codigo = r.status; e.sinLlave = !!d.sin_llave; throw e; }
+        return d;
+      });
+    }, function () { clearTimeout(reloj); var e = new Error("Sin conexión con la compu."); e.red = true; throw e; });
+}
+function olvidaLlave() {
+  M.llave = ""; caja.quita("llave"); M.conectado = null; pintaEstado();
+  aviso("Este teléfono ya no está enlazado con la compu: vuelve a conectarlo.", true, 8000); ir("enlazar", true);
+}
+var saludo = 0, saludando = null;   // un «¿sigues ahí?» a la vez: al abrir la página llegan varios avisos juntos (foco, vuelta, red) y todos preguntan lo mismo
+function saluda() {
+  if (SUELTO || !M.llave) return Promise.resolve(false);
+  if (saludando) return saludando;
+  saludando = pide("/api/movil/hola", null, 5000).then(function (d) {
+    M.compu = d.compu || ""; ponConexion(true);
+    if (d.pagina && HUELLA && d.pagina !== HUELLA) hayNueva();
+    return true;
+  }, function (e) { if (e.sinLlave) olvidaLlave(); else ponConexion(false); return false; })
+    .then(function (si) { saludando = null; saludo = Date.now(); return si; });
+  return saludando;
+}
+// La compu trae una página más nueva que la que este teléfono guardó: se pide de nuevo y se cambia cuando no se está escribiendo nada
+function hayNueva() {
+  if (M.nueva) return; M.nueva = true;
+  fetch("/m", { cache: "reload" }).then(function () { cambiaSiSePuede(); }, function () { M.nueva = false; });
+}
+function cambiaSiSePuede() {
+  if (!M.nueva) return;
+  var ocupado = (M.vista === "proyecto" && (($("#texto") || {}).value || M.fotos.length)) || M.vista === "guia" || M.corrige;
+  var ya = ""; try { ya = sessionStorage.getItem("mesa.cambio") || ""; } catch (e) { /* sin almacén */ }
+  if (ocupado || ya === HUELLA) return;   // una sola vez por página: si tras recargar sigue igual, no se insiste
+  try { sessionStorage.setItem("mesa.cambio", HUELLA); } catch (e) { return; }
+  location.reload();
+}
+function late() {
+  if (!M.llave || document.hidden || (M.conectado && Date.now() - saludo < 2500)) return;   // recién contestó: no hace falta volver a preguntar
+  saluda().then(function (si) { if (si) { manda(); cambiaSiSePuede(); } });
+}
+
+// ------------------------------------------------------------------ la fila
+function encola(op) {
+  M.paquete = null;   // el archivo que estaba listo para mandar ya no trae todo
+  return fila.mete(op).then(function (k) { op.k = k; return op; }, function () {
+    op.k = "m" + Date.now() + azar(3); op.volatil = true;   // no cupo en el teléfono: queda en esta página hasta que se mande
+    aviso(SUELTO ? "No se pudo guardar en el teléfono (sin espacio): manda a tu compu lo que llevas antes de cerrar esta página."
+      : "No se pudo guardar en el teléfono (sin espacio): no cierres esta página hasta que diga «Con la compu».", true, 9000);
+    return op;
+  }).then(function (o) { M.fila.push(o); pintaEstado(); if (M.vista === "fin") pinta(); manda(); return o; });
+}
+function quita(op) {
+  M.paquete = null;
+  M.fila = M.fila.filter(function (o) { return o !== op; }); pintaEstado();
+  return op.volatil ? Promise.resolve() : fila.saca(op.k);
+}
+function guardaOp(op) { M.paquete = null; return op.volatil ? Promise.resolve() : fila.cambia(op); }
+// Suelta: corregir o borrar un apunte que ya salió en un archivo. Va una orden para la compu; si ya había una sin mandar, se cambia esa
+function ordenDeCambio(nota, cuerpo) {
+  var ya = M.fila.filter(function (o) { return o.que === "cambiar" && !o.ido && o.de === nota.cuerpo.llave; })[0];
+  if (ya) { ya.cuerpo = cuerpo; return guardaOp(ya); }
+  return encola({ que: "cambiar", de: nota.cuerpo.llave, cuerpo: cuerpo });
+}
+function falla(op, mensaje) { op.error = mensaje || "No se pudo mandar."; return op.volatil ? Promise.resolve() : fila.cambia(op); }
+function ids() { return caja.lee("ids", {}); }
+function apuntaId(llave, id) {
+  if (!llave || !id) return; var m = ids(), ks; m[llave] = id; ks = Object.keys(m);
+  if (ks.length > 300) ks.slice(0, ks.length - 300).forEach(function (k) { delete m[k]; });
+  caja.pon("ids", m);
+}
+function cambiaId(temp, real) {   // la compu ya creó el proyecto: lo que se anotó con su nombre provisional pasa al de verdad
+  M.paquete = null;
+  M.proyectos.forEach(function (p) { if (p.id === temp) { p.id = real; delete p.pendiente; } });
+  caja.pon("proyectos", M.proyectos);
+  ["guia.", "borrador.", "notas."].forEach(function (pre) { var v = caja.lee(pre + temp, null); if (v != null) { caja.pon(pre + real, v); caja.quita(pre + temp); } });
+  if (M.pid === temp) { M.pid = real; caja.pon("pid", real); }
+  M.creados++;
+  M.fila.forEach(function (o) { if (o.cuerpo && o.cuerpo.proyecto === temp) { o.cuerpo.proyecto = real; if (!o.volatil) fila.cambia(o); } });
+}
+function mandaUna(op) {
+  var p, c = op.cuerpo || {};
+  if (op.que === "proyecto") {
+    p = pide("/api/movil/proyecto", { nombre: op.nombre, modo: op.modo, llave: op.llave }, 20000).then(function (d) { cambiaId(op.temp, d.id); });
+  } else if (op.que === "nota") {
+    if (esTemp(c.proyecto)) return falla(op, "Primero tiene que crearse el proyecto en la compu.");
+    p = pide("/api/movil/nota", c, c.fotos && c.fotos.length ? 120000 : 20000).then(function (n) { apuntaId(c.llave, n.id); if (c.proyecto === M.pid) ponNota(n); });
+  } else if (op.que === "cambiar") {
+    var id = c.id || ids()[op.de];
+    if (!id) return falla(op, "Primero tiene que mandarse el apunte.");
+    var cuerpo = {}; for (var x in c) cuerpo[x] = c[x]; cuerpo.id = id;
+    p = pide("/api/movil/nota/cambiar", cuerpo, 20000).then(function (n) { if (c.proyecto === M.pid) ponNota(n, !!c.borrada); });
+  } else return quita(op);
+  M.volando = op;
+  return p.then(function () { M.volando = null; return quita(op); }, function (e) {
+    M.volando = null;
+    if (e.red || e.sinLlave) throw e;   // sin conexión (o sin llave): la fila se queda como está y se reintenta después
+    return falla(op, e.message);
+  });
+}
+var enVuelo = null;   // el envío en curso: uno a la vez, y quien lo pida mientras tanto espera a ese mismo
+function manda() {
+  if (!M.llave) return Promise.resolve();
+  if (enVuelo) return enVuelo;
+  M.mandando = true;
+  var algo = false, llego = false;
+  function sigue() {
+    var op = M.fila.filter(function (o) { return !o.error; })[0];
+    if (!op) return Promise.resolve();
+    return mandaUna(op).then(function () { algo = true; return sigue(); });
+  }
+  enVuelo = sigue().then(function () { llego = true; if (algo) ponConexion(true); }, function (e) { if (e && e.sinLlave) olvidaLlave(); else ponConexion(false); })
+    .then(function () {
+      M.mandando = false; enVuelo = null; pintaEstado(); if (algo) { pintaLista(); if (M.vista === "fila" || M.vista === "fin") pinta(); }
+      if (llego && M.llave && M.fila.some(function (o) { return !o.error; })) return manda();   // se anotó algo justo al terminar: va de una vez
+    });
+  return enVuelo;
+}
+
+// ------------------------------------------------------------------ proyectos y apuntes que vienen de la compu
+function proyecto() { for (var i = 0; i < M.proyectos.length; i++) if (M.proyectos[i].id === M.pid) return M.proyectos[i]; return null; }
+function traeProyectos() {   // si espera un proyecto nuevo, primero se manda (la compu lo crea) y luego se pide la lista
+  if (SUELTO) return Promise.resolve();
+  var antes = M.fila.some(function (o) { return o.que === "proyecto" && !o.error; }) ? manda() : Promise.resolve();
+  return antes.then(function () {
+    var cuenta = M.creados;
+    return pide("/api/movil/proyectos").then(function (d) {
+      if (cuenta !== M.creados) return traeProyectos();   // mientras llegaba la lista la compu creó un proyecto de aquí: esa lista ya es vieja
+      var espera = M.proyectos.filter(function (p) { return p.pendiente && M.fila.some(function (o) { return o.que === "proyecto" && o.temp === p.id; }); });
+      M.proyectos = espera.concat(d.proyectos || []); caja.pon("proyectos", M.proyectos); ponConexion(true);
+      if (M.vista === "proyectos") pinta();
+      else if (M.vista === "proyecto" && !proyecto()) { aviso("Ese proyecto ya no está en la compu.", true); M.pid = ""; caja.quita("pid"); ir("proyectos", true); }
+      else if (M.vista === "proyecto") { var t = $("#p-nombre"); if (t && proyecto()) t.textContent = proyecto().nombre; }
+    }, function (e) { if (e.sinLlave) olvidaLlave(); else if (e.red) ponConexion(false); });
+  });
+}
+function guardaNotas() { caja.pon("notas." + M.pid, M.notas.slice(0, 40)); }
+function traeNotas() {
+  var pid = M.pid; if (!pid || esTemp(pid) || !M.llave) return Promise.resolve();
+  return pide("/api/movil/notas?proyecto=" + encodeURIComponent(pid)).then(function (d) {
+    if (M.pid !== pid) return; M.notas = d.notas || []; guardaNotas(); ponConexion(true); pintaLista();
+  }, function (e) {
+    if (e.sinLlave) return olvidaLlave(); if (e.red) return ponConexion(false);
+    if (e.codigo === 404 && M.pid === pid) { aviso("Ese proyecto ya no está en la compu.", true); M.pid = ""; caja.quita("pid"); ir("proyectos", true); traeProyectos(); }
+  });
+}
+function ponNota(n, borrada) {
+  M.notas = M.notas.filter(function (x) { return x.id !== n.id; });
+  if (!borrada) { M.notas.unshift(n); M.notas.sort(function (a, b) { return (b.creada || "").localeCompare(a.creada || ""); }); }
+  guardaNotas();
+}
+
+// ------------------------------------------------------------------ fotos
+function achica(archivo) {   // a lo más 1800 px de lado y en JPG: una foto de 8 MB no viaja entera ni llena el teléfono
+  return new Promise(function (ok, mal) {
+    var url = URL.createObjectURL(archivo), img = new Image();
+    img.onload = function () {
+      try {
+        var k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        var dato = c.toDataURL("image/jpeg", 0.82); c.width = c.height = 0; URL.revokeObjectURL(url);
+        if (dato.length < 100) return mal(new Error("No se pudo preparar la foto."));
+        ok(dato);
+      } catch (e) { URL.revokeObjectURL(url); mal(new Error("No se pudo preparar la foto.")); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); mal(new Error("Eso no se pudo leer como foto.")); };
+    img.src = url;
+  });
+}
+var alTenerFotos = null;   // quién recibe las fotos que se elijan (el apunte o la sesión guiada)
+function pideFoto(camara, recibe) { alTenerFotos = recibe; var f = $(camara ? "#f-camara" : "#f-galeria"); f.value = ""; f.click(); }
+function llegaronFotos(ev) {
+  var archivos = Array.prototype.slice.call(ev.target.files || []), recibe = alTenerFotos; ev.target.value = "";
+  if (!archivos.length || !recibe) return;
+  var listas = [];
+  (function una(i) {
+    if (i >= archivos.length) return recibe(listas);
+    achica(archivos[i]).then(function (d) { listas.push(d); una(i + 1); }, function (e) { aviso(e.message, true); una(i + 1); });
+  })(0);
+}
+$("#f-camara").onchange = llegaronFotos; $("#f-galeria").onchange = llegaronFotos;
+
+// ------------------------------------------------------------------ pantallas
+function ir(vista, sinHistoria) {
+  M.vista = vista; M.abierta = ""; M.corrige = "";
+  try { if (sinHistoria) history.replaceState({ v: vista }, ""); else history.pushState({ v: vista }, ""); } catch (e) { /* sin historia */ }
+  pinta(); window.scrollTo(0, 0);
+}
+window.onpopstate = function (ev) {
+  var v = ev.state && ev.state.v;
+  if (!SUELTO && !M.llave) v = "enlazar"; else if (!v || v === "enlazar") v = proyecto() ? "proyecto" : "proyectos";
+  if ((v === "proyecto" || v === "guia" || v === "fin") && !proyecto()) v = "proyectos";
+  M.vista = v; M.abierta = ""; M.corrige = ""; pinta();
+};
+function pinta() {
+  pintaEstado();
+  ({ enlazar: vistaEnlazar, proyectos: vistaProyectos, proyecto: vistaProyecto, guia: vistaGuia, fin: vistaFin, fila: SUELTO ? vistaMandar : vistaFila }[M.vista] || vistaProyectos)();
+}
+
+function vistaEnlazar() {
+  var n = porEnviar();
+  app.innerHTML = '<section class="tarjeta enlazar"><h1>Conecta este teléfono</h1>' +
+    '<p>En la compu abre Mesa de proyectos, entra a <b>Ajustes</b> y elige <b>Conectar un celular</b>. Escribe aquí el código de 6 cifras que te enseña.</p>' +
+    '<input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" aria-label="Código de 6 cifras">' +
+    '<button type="button" class="pri" id="enlaza">Conectar</button>' +
+    '<p class="ayuda">O lee con la cámara el código QR que sale en esa misma pantalla: entra directo.</p>' +
+    (n ? '<p class="ayuda">Tienes ' + n + (n === 1 ? " apunte guardado" : " apuntes guardados") + ' en este teléfono: se mandan en cuanto conectes.</p>' : "") + '</section>';
+  var campo = $("#codigo"), boton = $("#enlaza");
+  campo.oninput = function () { var d = campo.value.replace(/\D/g, "").slice(0, 6); campo.value = d.length > 3 ? d.slice(0, 3) + " " + d.slice(3) : d; };
+  var conecta = function () {
+    var codigo = campo.value.replace(/\D/g, ""); if (codigo.length !== 6) { aviso("Son 6 cifras.", true); return campo.focus(); }
+    boton.disabled = true;
+    pide("/api/movil/enlazar", { codigo: codigo }).then(function (d) {
+      M.llave = d.llave; caja.pon("llave", d.llave); aviso("Conectado."); arranca();
+    }, function (e) { boton.disabled = false; aviso(e.red ? "No se alcanza a la compu. Revisa que el teléfono esté en la misma red Wi-Fi." : e.message, true, 7000); });
+  };
+  boton.onclick = conecta; campo.onkeydown = function (ev) { if (ev.key === "Enter") conecta(); };
+}
+
+function colaDe(p) {   // lo que va junto al modo en la lista de proyectos
+  if (!SUELTO) return p.pendiente ? " · se crea en la compu al conectar" : p.apuntes ? " · " + p.apuntes + (p.apuntes === 1 ? " apunte" : " apuntes") : "";
+  var n = M.fila.filter(function (o) { return o.que === "nota" && !o.borrada && o.cuerpo.proyecto === p.id; }).length;
+  return (p.deCompu ? " · de tu compu" : " · creado aquí") + (n ? " · " + n + (n === 1 ? " apunte en este teléfono" : " apuntes en este teléfono") : "");
+}
+function instalada() { return !!((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true); }
+function vistaProyectos() {
+  var lista = M.proyectos, hayDeCompu = lista.some(function (p) { return p.deCompu; });
+  app.innerHTML = '<section class="elige"><h1>¿En qué proyecto anotas?</h1>' +
+    (lista.length ? lista.map(function (p) {
+      return '<button type="button" class="proy" data-id="' + esc(p.id) + '"' + (p.id === M.pid ? ' aria-current="true"' : "") + '><b>' + esc(p.nombre) + '</b><span>' + esc(MODOS[p.modo] || "") + colaDe(p) + '</span></button>';
+    }).join("") : '<p class="vacio">' + (SUELTO ? "Crea aquí abajo el proyecto en el que vas a anotar. Si ya lo tienes en tu compu, ponle el mismo nombre: lo anotado llega a ese."
+      : M.conectado === false ? "Sin conexión con la compu: todavía no se ve la lista de proyectos. Puedes crear uno aquí y se manda después." : "Todavía no hay proyectos. Crea el primero aquí abajo.") + '</p>') +
+    '</section><section class="tarjeta nuevo"><h2>Proyecto nuevo</h2>' +
+    '<input id="n-nombre" maxlength="120" placeholder="Nombre del proyecto" aria-label="Nombre del proyecto nuevo" autocomplete="off">' +
+    '<div class="tipos" role="group" aria-label="De qué es">' + Object.keys(MODOS).map(function (k) { return '<button type="button" data-modo="' + k + '" aria-pressed="' + (M.modoNuevo === k) + '">' + MODOS[k] + '</button>'; }).join("") + '</div>' +
+    '<button type="button" class="pri" id="n-crear">Crear y anotar</button></section>' +
+    (SUELTO && !instalada() && !caja.lee("inst", 0) ? '<section class="tarjeta invita" id="inst"><h2>Tenla a la mano</h2>' +
+      '<p>Agrégala a la pantalla de inicio: abre como una app, también sin señal. En Android, en el menú del navegador, «Agregar a pantalla principal». En iPhone, en Compartir, «Agregar a inicio».</p>' +
+      '<div class="pie"><button type="button" class="sec" id="inst-ok">Entendido</button></div></section>' : "") +
+    (SUELTO ? '<section class="tarjeta invita"><h2>' + (hayDeCompu ? "¿Hay proyectos nuevos en tu compu?" : "Tus proyectos de la compu") + '</h2>' +
+      '<p>' + (hayDeCompu ? "Vuelve a copiar el enlace en la compu y ábrelo aquí: se suman los que falten."
+        : "Para no escribirlos: en la compu abre Mesa de proyectos, entra a <b>Ajustes</b> › <b>Conectar un celular</b> y usa «Copiar enlace con mis proyectos». Mándatelo y ábrelo en este teléfono: aparecen aquí.") + '</p>' +
+      '<details class="como"><summary>Abrí el enlace y no aparecieron</summary><p>Pasa cuando la página está instalada como app. Copia el enlace y pégalo aquí:</p>' +
+      '<input id="lk" placeholder="Pega aquí el enlace" aria-label="Enlace con mis proyectos" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+      '<div class="pie"><button type="button" class="sec" id="lk-ok">Traer mis proyectos</button></div></details></section>' : "");
+  $$(".proy", app).forEach(function (b) { b.onclick = function () { if (M.pid !== b.getAttribute("data-id")) M.tipo = "nota"; M.pid = b.getAttribute("data-id"); caja.pon("pid", M.pid); ir("proyecto"); }; });
+  $$("[data-modo]", app).forEach(function (b) { b.onclick = function () { M.modoNuevo = b.getAttribute("data-modo"); $$("[data-modo]", app).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }; });
+  if ($("#inst-ok")) $("#inst-ok").onclick = function () { caja.pon("inst", 1); $("#inst").remove(); };
+  if ($("#lk-ok")) $("#lk-ok").onclick = function () { var v = $("#lk").value.trim(); if (!v) return $("#lk").focus(); if (tomaLista(v)) pinta(); };
+  var crea = function () {
+    var nombre = $("#n-nombre").value.replace(/\s+/g, " ").trim(); if (!nombre) { aviso("Ponle nombre al proyecto.", true); return $("#n-nombre").focus(); }
+    var gemelo = M.proyectos.filter(function (x) { return llano(x.nombre) === llano(nombre) && x.modo === M.modoNuevo; })[0];
+    if (gemelo) { M.pid = gemelo.id; caja.pon("pid", M.pid); M.tipo = "nota"; aviso("Ya tienes un proyecto con ese nombre: es este."); return ir("proyecto"); }
+    var temp = "_" + azar(8), ll = llaveNueva(), p = { id: temp, nombre: nombre, modo: M.modoNuevo, apuntes: 0, pendiente: true, llave: ll };
+    M.proyectos.unshift(p); caja.pon("proyectos", M.proyectos); M.pid = temp; caja.pon("pid", temp); M.tipo = "nota";
+    encola({ que: "proyecto", temp: temp, nombre: nombre, modo: M.modoNuevo, llave: ll });
+    ir("proyecto");
+  };
+  $("#n-crear").onclick = crea; $("#n-nombre").onkeydown = function (ev) { if (ev.key === "Enter") crea(); };
+}
+
+function vistaProyecto() {
+  var p = proyecto(); if (!p) return ir("proyectos", true);
+  var g = caja.lee("guia." + p.id, null), pregs = GUIA[p.modo] || GUIA.arquitectura, aMedias = g && !g.fin;
+  M.notas = SUELTO ? [] : caja.lee("notas." + p.id, []); M.fotos = [];
+  app.innerHTML = '<button type="button" class="titulo" id="cambiar"><span>' + esc(MODOS[p.modo] || "") + '</span><b id="p-nombre">' + esc(p.nombre) + '</b><i>Cambiar de proyecto</i></button>' +
+    (SUELTO ? '<button type="button" class="sin-red" id="ir-manda" hidden></button>'
+      : '<p class="sin-red" id="sin-red"' + (M.conectado === false ? "" : " hidden") + '>Sin conexión con la compu. Lo que anotes se guarda en este teléfono y se manda solo cuando vuelvas a estar en su red.</p>') +
+    '<section class="tarjeta anotar"><textarea id="texto" rows="3" placeholder="¿Qué pasó, qué se te ocurrió, qué te dijeron? También puedes dictarlo con el micrófono del teclado." aria-label="Apunte nuevo"></textarea>' +
+    '<div class="fotos" id="fotos"></div>' +
+    '<div class="tipos" role="group" aria-label="Qué es">' + Object.keys(TIPOS).map(function (k) { return '<button type="button" data-tipo="' + k + '" aria-pressed="' + (M.tipo === k) + '">' + TIPOS[k] + '</button>'; }).join("") + '</div>' +
+    '<p class="ayuda" id="ayuda">' + AYUDA[M.tipo] + '</p>' +
+    '<div class="pie"><button type="button" class="sec" id="b-camara">Cámara</button><button type="button" class="sec" id="b-galeria">Galería</button><button type="button" class="pri" id="guardar">Guardar</button></div></section>' +
+    '<section class="tarjeta invita"><h2>' + (aMedias ? "Sigues en la presentación del proyecto" : "¿Te están presentando el proyecto?") + '</h2>' +
+    '<p>' + (aMedias ? "Vas en la pregunta " + (Math.min(g.paso, pregs.length - 1) + 1) + " de " + pregs.length + ". Lo contestado ya está guardado."
+      : "Unas preguntas, una por una, para que no se te vaya nada: qué es, para quién, dónde, qué debe tener, qué se entrega y para cuándo.") + '</p>' +
+    '<div class="pie">' + (aMedias ? '<button type="button" class="sec" id="guia-otra">Empezar otra</button>' : "") + '<button type="button" class="pri" id="guia">' + (aMedias ? "Seguir" : "Empezar") + '</button></div></section>' +
+    '<section id="lista" class="lista"></section>';
+  var t = $("#texto"), borrador = caja.lee("borrador." + p.id, "");
+  if (borrador) t.value = borrador;
+  var crece = function () { alto(t, 360); };
+  var relojB = 0; t.oninput = function () { crece(); clearTimeout(relojB); relojB = setTimeout(function () { caja.pon("borrador." + M.pid, t.value); }, 400); };
+  crece();
+  $("#cambiar").onclick = function () { ir("proyectos"); if (M.conectado) traeProyectos(); };
+  var ponTipo = function (k) { M.tipo = k; $$("[data-tipo]", app).forEach(function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-tipo") === k)); }); $("#ayuda").textContent = AYUDA[k]; };
+  $$("[data-tipo]", app).forEach(function (b) { b.onclick = function () { ponTipo(b.getAttribute("data-tipo")); }; });
+  var pintaFotos = function () {
+    var f = $("#fotos"); if (!f) return;
+    f.innerHTML = M.fotos.map(function (x, i) { return '<span><img src="' + x + '" alt="Foto ' + (i + 1) + '"><button type="button" data-quita="' + i + '" aria-label="Quitar la foto">×</button></span>'; }).join("");
+    $$("[data-quita]", f).forEach(function (b) { b.onclick = function () { M.fotos.splice(+b.getAttribute("data-quita"), 1); pintaFotos(); }; });
+  };
+  var recibe = function (nuevas) {
+    nuevas.forEach(function (d) { if (M.fotos.length < MAX_FOTOS) M.fotos.push(d); else aviso("Van hasta " + MAX_FOTOS + " fotos por apunte.", true); });
+    pintaFotos();
+  };
+  $("#b-camara").onclick = function () { pideFoto(true, recibe); }; $("#b-galeria").onclick = function () { pideFoto(false, recibe); };
+  $("#guardar").onclick = function () {
+    var texto = t.value.trim(); if (!texto && !M.fotos.length) return t.focus();
+    var tipo = M.tipo, cuerpo = { proyecto: M.pid, tipo: tipo, texto: texto, llave: llaveNueva(), creada: ahora() };
+    if (M.fotos.length) cuerpo.fotos = M.fotos.slice();
+    t.value = ""; crece(); M.fotos = []; pintaFotos(); caja.quita("borrador." + M.pid);
+    ponTipo("nota");   // el siguiente apunte vuelve a ser una nota: así un pendiente o una decisión no se repite sin querer
+    encola({ que: "nota", cuerpo: cuerpo }).then(function () {
+      pintaLista();
+      aviso(SUELTO || M.conectado ? "Guardado." : "Guardado en el teléfono. Se manda a la compu cuando haya conexión.", false, SUELTO || M.conectado ? 2200 : 5000);
+    });
+  };
+  $("#guia").onclick = function () { guiaEmpieza(false); };
+  if ($("#guia-otra")) $("#guia-otra").onclick = function () { guiaEmpieza(true); };
+  if ($("#ir-manda")) { $("#ir-manda").onclick = function () { ir("fila"); }; pintaEstado(); }
+  $("#lista").onclick = tocaLista;
+  pintaLista(); traeNotas();
+}
+
+// lo que se ve de cada apunte: los de la fila (aún no llegan a la compu) y los que ya están allá, con los cambios que van en camino
+function apuntesVisibles() {
+  var pid = M.pid, yaEstan = {}, cambios = {};
+  M.notas.forEach(function (n) { if (n.llave) yaEstan[n.llave] = 1; });
+  M.fila.forEach(function (o) { if (o.que === "cambiar" && o.cuerpo.proyecto === pid) { var id = o.cuerpo.id || ids()[o.de]; if (id) cambios[id] = o.cuerpo; } });
+  // suelta, lo ya mandado sigue en la fila («ido») para verlo aquí; lo borrado después de mandarlo ya no se enseña
+  var deFila = M.fila.filter(function (o) { return o.que === "nota" && !o.borrada && o.cuerpo.proyecto === pid && !yaEstan[o.cuerpo.llave]; }).map(function (o) {
+    var c = o.cuerpo; return { clave: "k" + o.k, op: o, enfila: !o.ido, ido: !!o.ido, error: o.error || "", tipo: c.tipo, texto: c.texto, creada: c.creada, pregunta: c.pregunta, locales: c.fotos || [], nf: c.nf || 0, mia: true };
+  });
+  var deCompu = M.notas.filter(function (n) { return !(cambios[n.id] && cambios[n.id].borrada); }).map(function (n) {
+    var c = cambios[n.id] || {};
+    return { clave: n.id, id: n.id, tipo: c.tipo || n.tipo, texto: c.texto != null ? c.texto : n.texto, creada: n.creada, pregunta: n.pregunta, fotos: n.fotos || [], mia: !!n.mia, origen: n.origen, llave: n.llave, pasada: n.pasada };
+  });
+  return deFila.concat(deCompu).sort(function (a, b) { return (b.creada || "").localeCompare(a.creada || ""); });
+}
+function diaLargo(iso) {
+  var d = new Date(iso.slice(0, 10) + "T12:00:00"), hoy = new Date(); hoy.setHours(12, 0, 0, 0);
+  var dias = Math.round((hoy - d) / 864e5), largo = "";
+  try { largo = d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" }); } catch (e) { largo = iso.slice(0, 10); }
+  return dias === 0 ? "Hoy · " + largo : dias === 1 ? "Ayer · " + largo : largo.charAt(0).toUpperCase() + largo.slice(1);
+}
+function notaHTML(n) {
+  var abierta = M.abierta === n.clave, corrige = M.corrige === n.clave;
+  var marca = n.enfila ? (n.error ? "no se pudo mandar" : SUELTO ? "por mandar" : "por enviar") : n.ido ? "mandado" : n.origen === "pc" ? "desde la compu" : n.pasada ? "ya en las listas" : "";
+  return '<article class="nota' + (n.enfila ? " enfila" : "") + (n.error ? " conerror" : "") + '" data-c="' + esc(n.clave) + '">' +
+    '<header><span class="tipo">' + esc(TIPOS[n.tipo] || "Nota") + '</span><time>' + esc((n.creada || "").slice(11, 16)) + '</time>' + (marca ? '<span class="de">' + marca + '</span>' : "") +
+    (n.mia ? '<button type="button" class="mas" data-que="mas" aria-label="Opciones de este apunte" aria-expanded="' + abierta + '">⋯</button>' : "") + '</header>' +
+    (n.pregunta ? '<p class="preg">' + esc(n.pregunta) + '</p>' : "") +
+    (corrige ? '<textarea class="corrige" rows="3" aria-label="Corregir el apunte">' + esc(n.texto) + '</textarea><div class="pie"><button type="button" class="sec" data-que="no">Cancelar</button><button type="button" class="pri" data-que="ok">Guardar</button></div>'
+      : n.texto ? '<p class="txt">' + esc(n.texto) + '</p>' : "") +
+    (n.locales && n.locales.length ? '<div class="fotos">' + n.locales.map(function (x) { return '<span><img src="' + x + '" alt="Foto del apunte"></span>'; }).join("") + '</div>' : "") +
+    (n.nf ? '<p class="preg">' + (n.nf === 1 ? "Con 1 foto, que ya está en tu compu." : "Con " + n.nf + " fotos, que ya están en tu compu.") + '</p>' : "") +
+    (n.fotos && n.fotos.length ? '<div class="fotos" data-fotos></div><button type="button" class="lnk" data-que="fotos">' + (n.fotos.length === 1 ? "Ver la foto" : "Ver las " + n.fotos.length + " fotos") + '</button>' : "") +
+    (n.error ? '<p class="error">' + esc(n.error) + '</p>' : "") +
+    (abierta && !corrige ? '<div class="acc">' + (n.error ? '<button type="button" data-que="re">Reintentar</button>' : "") + '<button type="button" data-que="corrige">Corregir</button><button type="button" data-que="borra">Borrar</button></div>' : "") +
+    '</article>';
+}
+function pintaLista() {
+  var cajaL = $("#lista"); if (!cajaL || M.vista !== "proyecto") return;
+  if (M.corrige && document.activeElement && document.activeElement.className === "corrige") return;   // se está corrigiendo un apunte: no se le mueve el piso
+  var lista = apuntesVisibles(), dia = "";
+  cajaL.innerHTML = '<div class="lista-cab"><h2>Lo anotado</h2>' + (M.conectado ? '<button type="button" class="lnk" data-que="refresca">Actualizar</button>' : "") + '</div>' +
+    (lista.length ? lista.map(function (n) { var d = (n.creada || "").slice(0, 10), cab = d !== dia ? '<h3 class="dia">' + esc(diaLargo(n.creada || ahora())) + '</h3>' : ""; dia = d; return cab + notaHTML(n); }).join("")
+      : '<p class="vacio">Todavía no hay apuntes en este proyecto.</p>');
+}
+function tocaLista(ev) {
+  var b = ev.target.closest ? ev.target.closest("[data-que]") : null; if (!b) return;
+  var que = b.getAttribute("data-que");
+  if (que === "refresca") { b.disabled = true; return void traeNotas().then(function () { aviso("Al día."); }); }
+  var art = b.closest("article"), clave = art.getAttribute("data-c"), n = apuntesVisibles().filter(function (x) { return x.clave === clave; })[0];
+  if (!n) return pintaLista();
+  if (que === "mas") { M.abierta = M.abierta === clave ? "" : clave; M.corrige = ""; return pintaLista(); }
+  if (que === "corrige") { M.corrige = clave; pintaLista(); var ta = $("article[data-c='" + clave + "'] .corrige"); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
+  if (que === "no") { M.corrige = ""; return pintaLista(); }
+  if (que === "ok") { var texto = $(".corrige", art).value.trim(); M.corrige = ""; M.abierta = ""; return void cambiaApunte(n, { texto: texto }); }
+  if (que === "borra") {
+    if (!b.getAttribute("data-seguro")) { b.setAttribute("data-seguro", "1"); b.textContent = "Sí, borrar"; b.className = "peligro"; return; }
+    M.abierta = ""; return void cambiaApunte(n, { borrada: true });
+  }
+  if (que === "re") { M.fila.forEach(function (o) { delete o.error; }); M.abierta = ""; pintaLista(); return void manda(); }
+  if (que === "fotos") { b.disabled = true; return void verFotos(n, art, b); }
+}
+// Corregir o borrar un apunte hecho aquí: si todavía no sale del teléfono se cambia en la fila; si ya está en la compu, va una orden
+function cambiaApunte(n, cambio) {
+  if (cambio.texto != null && !cambio.texto && !((n.locales && n.locales.length) || (n.fotos && n.fotos.length) || n.nf)) { aviso("Un apunte no puede quedar vacío: bórralo si ya no sirve.", true); return pintaLista(); }
+  var hecho = function () { pintaLista(); aviso(cambio.borrada ? "Apunte borrado." : "Corregido."); };
+  if (n.enfila && n.op !== M.volando) {
+    if (cambio.borrada) return quita(n.op).then(hecho);
+    n.op.cuerpo.texto = cambio.texto; delete n.op.error;
+    return guardaOp(n.op).then(function () { hecho(); manda(); });
+  }
+  if (SUELTO && n.op) {   // ya salió en un archivo: se cambia aquí y la orden para la compu va en el siguiente
+    var c2 = { proyecto: n.op.cuerpo.proyecto };
+    if (cambio.borrada) { c2.borrada = true; n.op.borrada = true; } else { c2.texto = cambio.texto; n.op.cuerpo.texto = cambio.texto; }
+    return guardaOp(n.op).then(function () { return ordenDeCambio(n.op, c2); }).then(hecho);
+  }
+  var cuerpo = { proyecto: M.pid }; if (cambio.borrada) cuerpo.borrada = true; else cuerpo.texto = cambio.texto;
+  var op = { que: "cambiar", cuerpo: cuerpo };
+  if (n.id) cuerpo.id = n.id; else op.de = n.op.cuerpo.llave;
+  return encola(op).then(hecho);
+}
+function verFotos(n, art, boton) {
+  var cajaF = $("[data-fotos]", art), faltan = n.fotos.length;
+  n.fotos.forEach(function (rel) {
+    fetch("/api/movil/foto?proyecto=" + encodeURIComponent(M.pid) + "&f=" + encodeURIComponent(rel), { headers: { "X-Mesa-Llave": M.llave } })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.blob(); })
+      .then(function (bl) { var s = document.createElement("span"), img = new Image(); img.alt = "Foto del apunte"; img.src = URL.createObjectURL(bl); s.appendChild(img); cajaF.appendChild(s); },
+        function () { aviso("No se pudo traer la foto: hace falta la conexión con la compu.", true); })
+      .then(function () { faltan--; if (!faltan && cajaF.children.length) boton.remove(); else if (!faltan) boton.disabled = false; });
+  });
+}
+
+// ------------------------------------------------------------------ cuando te presentan el proyecto
+function guiaEmpieza(otra) {
+  var p = proyecto(); if (!p) return;
+  var g = caja.lee("guia." + p.id, null);
+  if (!g || g.fin || otra) g = { id: "s" + Date.now().toString(36) + azar(4), paso: 0, r: {}, fotos: 0, fin: false };
+  caja.pon("guia." + p.id, g); ir("guia");
+}
+function guiaGuarda(g, q, texto) {   // la respuesta de una pregunta es un apunte con su casilla; si se corrige, se corrige ese mismo
+  texto = String(texto || "").trim(); var antes = g.r[q.c];
+  if (!texto || (antes && antes.texto === texto)) return;
+  if (!antes) {
+    var ll = g.id + "-" + q.c; g.r[q.c] = { texto: texto, llave: ll };
+    encola({ que: "nota", cuerpo: { proyecto: M.pid, tipo: "nota", texto: texto, campo: q.c, sesion: g.id, pregunta: q.q, llave: ll, creada: ahora() } });
+    return;
+  }
+  antes.texto = texto;
+  var enFila = M.fila.filter(function (o) { return o.que === "nota" && o.cuerpo.llave === antes.llave; })[0];
+  if (enFila && enFila !== M.volando) {
+    enFila.cuerpo.texto = texto; delete enFila.error; guardaOp(enFila);
+    if (enFila.ido) ordenDeCambio(enFila, { proyecto: enFila.cuerpo.proyecto, texto: texto }); else manda();
+  }
+  else encola({ que: "cambiar", de: antes.llave, cuerpo: { proyecto: M.pid, texto: texto } });
+}
+function vistaGuia() {
+  var p = proyecto(), g = p && caja.lee("guia." + p.id, null); if (!p || !g) return ir("proyecto", true);
+  var pregs = GUIA[p.modo] || GUIA.arquitectura, i = Math.max(0, Math.min(g.paso, pregs.length - 1)), q = pregs[i];
+  var previa = (g.r[q.c] || {}).texto || "", valor = g.borrador && g.borrador.c === q.c ? g.borrador.t : previa, ultima = i === pregs.length - 1;
+  app.innerHTML = '<section class="tarjeta guia"><div class="avance" role="progressbar" aria-valuemin="1" aria-valuemax="' + pregs.length + '" aria-valuenow="' + (i + 1) + '"><i style="width:' + Math.round((i + 1) / pregs.length * 100) + '%"></i></div>' +
+    '<p class="cuenta">' + (i + 1) + ' de ' + pregs.length + ' · ' + esc(p.nombre) + '</p><h1>' + esc(q.q) + '</h1><p class="ayuda">' + esc(q.a) + '</p>' +
+    (q.fecha ? '<input type="date" id="resp" value="' + esc(/^\d{4}-\d\d-\d\d$/.test(valor) ? valor : "") + '" aria-label="' + esc(q.q) + '">'
+      : '<textarea id="resp" rows="5" placeholder="Escribe o dicta con el micrófono del teclado." aria-label="' + esc(q.q) + '">' + esc(valor) + '</textarea>') +
+    '<p class="ayuda" id="g-fotos">' + (g.fotos ? "Fotos guardadas en esta presentación: " + g.fotos + "." : "") + '</p>' +
+    '<div class="pie"><button type="button" class="sec" id="g-atras"' + (i ? "" : " disabled") + '>Atrás</button><button type="button" class="sec" id="g-foto">Foto</button><button type="button" class="pri" id="g-sig"></button></div>' +
+    '<button type="button" class="lnk salir" id="g-salir">Salir: lo contestado ya quedó guardado</button></section>';
+  var r = $("#resp"), sig = $("#g-sig");
+  var rotulo = function () { sig.textContent = ultima ? "Terminar" : r.value.trim() ? "Siguiente" : "Saltar"; };
+  var relojG = 0, apunta = function () { g.borrador = { c: q.c, t: r.value }; caja.pon("guia." + p.id, g); };
+  r.oninput = function () { rotulo(); if (!q.fecha) alto(r, 420); clearTimeout(relojG); relojG = setTimeout(apunta, 400); }; r.onchange = r.oninput; rotulo(); if (!q.fecha) alto(r, 420);
+  var deja = function (paso, fin) {
+    clearTimeout(relojG); guiaGuarda(g, q, r.value); delete g.borrador; g.paso = paso; if (fin) g.fin = true;
+    caja.pon("guia." + proyecto().id, g);
+  };
+  sig.onclick = function () { if (ultima) { deja(i, true); ir("fin", true); } else { deja(i + 1); pinta(); window.scrollTo(0, 0); } };
+  $("#g-atras").onclick = function () { deja(i - 1); pinta(); window.scrollTo(0, 0); };
+  $("#g-salir").onclick = function () { deja(i); ir("proyecto", true); };
+  $("#g-foto").onclick = function () {
+    pideFoto(true, function (nuevas) {
+      if (!nuevas.length) return;
+      var de = "Foto · " + q.q.replace(/[¿?]/g, "");
+      (function una(k) {
+        if (k >= nuevas.length) { g.fotos += nuevas.length; caja.pon("guia." + proyecto().id, g); var x = $("#g-fotos"); if (x) x.textContent = "Fotos guardadas en esta presentación: " + g.fotos + "."; return aviso("Foto guardada."); }
+        encola({ que: "nota", cuerpo: { proyecto: M.pid, tipo: "nota", texto: "", fotos: [nuevas[k]], sesion: g.id, pregunta: de, llave: llaveNueva(), creada: ahora() } }).then(function () { una(k + 1); });
+      })(0);
+    });
+  };
+  if (!q.fecha && !valor) r.focus();
+}
+function vistaFin() {
+  var p = proyecto(), g = p && caja.lee("guia." + p.id, null); if (!p || !g) return ir("proyecto", true);
+  var n = Object.keys(g.r).length;
+  app.innerHTML = '<section class="tarjeta fin"><h1>Listo</h1><p>' + (n ? "Quedaron " + n + (n === 1 ? " respuesta" : " respuestas") : "No quedó ninguna respuesta") + (g.fotos ? " y " + g.fotos + (g.fotos === 1 ? " foto" : " fotos") : "") + ' de «' + esc(p.nombre) + '».</p>' +
+    (n ? '<p>En la compu, abre el proyecto y entra a <b>Bitácora</b>: ahí sale «Pasarlas al Arranque…» para llevar cada respuesta a su lugar. Tú las revisas antes.</p>' : "") +
+    (SUELTO ? (porEnviar() ? '<p class="ayuda">Falta mandarlo a tu compu: está guardado solo en este teléfono.</p>' : "")
+      : porEnviar() ? '<p class="ayuda">Todavía hay ' + porEnviar() + ' por enviar: se mandan solas cuando el teléfono esté en la red de la compu.</p>' : "") +
+    '<div class="pie">' + (SUELTO && porEnviar() ? '<button type="button" class="sec" id="fin-ok">Volver al proyecto</button><button type="button" class="pri" id="fin-manda">Mandar a mi compu</button>'
+      : '<button type="button" class="pri" id="fin-ok">Volver al proyecto</button>') + '</div></section>';
+  $("#fin-ok").onclick = function () { ir("proyecto", true); };
+  if ($("#fin-manda")) $("#fin-manda").onclick = function () { ir("fila", true); };
+}
+
+// ------------------------------------------------------------------ lo que falta de enviar (para verlo, reintentar o rescatarlo como texto)
+function nombreDe(id) { for (var i = 0; i < M.proyectos.length; i++) if (M.proyectos[i].id === id) return M.proyectos[i].nombre; return "Proyecto"; }
+function textoDeFila() {
+  return (SUELTO ? M.fila.filter(function (o) { return !o.ido; }) : M.fila).map(function (o) {
+    var c = o.cuerpo || {};
+    if (o.que === "proyecto") return "PROYECTO NUEVO: " + o.nombre + " (" + (MODOS[o.modo] || "") + ")";
+    if (o.que === "cambiar") return "[" + nombreDe(c.proyecto) + "] " + (c.borrada ? "Borrar un apunte" : "Corrección: " + c.texto);
+    return "[" + nombreDe(c.proyecto) + "] " + (TIPOS[c.tipo] || "Nota") + " · " + (c.creada || "").replace("T", " ") + (c.pregunta ? "\n" + c.pregunta : "") + (c.texto ? "\n" + c.texto : "") + (c.fotos && c.fotos.length ? "\n(" + c.fotos.length + " foto" + (c.fotos.length === 1 ? "" : "s") + ")" : "");
+  }).join("\n\n");
+}
+function copia(texto) {
+  var t = document.createElement("textarea"); t.value = texto; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t);
+  t.select(); t.setSelectionRange(0, texto.length); var ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  t.remove(); return ok;
+}
+function vistaFila() {
+  var n = porEnviar(), conError = M.fila.filter(function (o) { return o.error; }).length;
+  app.innerHTML = '<section class="tarjeta filav"><h1>' + (n ? n + " por enviar" : "Todo está en la compu") + '</h1>' +
+    '<p>' + (n ? "Esto está guardado en este teléfono. Se manda solo cuando el teléfono esté en la misma red que la compu y Mesa de proyectos esté abierta allá."
+      : "No queda nada guardado solo en este teléfono.") + '</p>' +
+    (conError ? '<p class="error">' + conError + (conError === 1 ? " no se pudo mandar." : " no se pudieron mandar.") + '</p>' : "") +
+    (n ? '<ul class="pend">' + M.fila.map(function (o, i) {
+      var c = o.cuerpo || {}, que = o.que === "proyecto" ? "Proyecto nuevo: " + o.nombre : o.que === "cambiar" ? (c.borrada ? "Borrar un apunte" : "Corrección: " + c.texto) : (c.texto || c.pregunta || "Foto");
+      return '<li><b>' + esc(o.que === "proyecto" ? "" : nombreDe(c.proyecto)) + '</b><span>' + esc(String(que).slice(0, 140)) + '</span>' + (o.error ? '<em>' + esc(o.error) + '</em>' : "") +
+        '<button type="button" class="lnk" data-saca="' + i + '">Quitar</button></li>';
+    }).join("") + '</ul>' : "") +
+    '<div class="pie">' + (n ? '<button type="button" class="sec" id="f-copia">Copiar como texto</button><button type="button" class="pri" id="f-ya">Mandar ahora</button>' : "") + '</div>' +
+    '<button type="button" class="lnk salir" id="f-vuelve">Volver</button></section>';
+  $("#f-vuelve").onclick = function () { ir(proyecto() ? "proyecto" : "proyectos", true); };
+  if (!n) return;
+  $("#f-copia").onclick = function () { aviso(copia(textoDeFila()) ? "Copiado: pégalo donde quieras guardarlo." : "No se pudo copiar aquí.", false, 5000); };
+  $("#f-ya").onclick = function () {
+    M.fila.forEach(function (o) { delete o.error; }); aviso("Buscando la compu…");
+    saluda().then(function (si) { if (!si) { aviso("No se alcanza a la compu desde esta red.", true, 6000); return; } return manda().then(function () { pinta(); }); });
+  };
+  $$("[data-saca]", app).forEach(function (b) {
+    b.onclick = function () {
+      if (!b.getAttribute("data-seguro")) { b.setAttribute("data-seguro", "1"); b.textContent = "Sí, quitar (se pierde)"; b.className = "lnk peligro"; return; }
+      var op = M.fila[+b.getAttribute("data-saca")]; if (!op || op === M.volando) return;
+      quita(op).then(function () { pinta(); });
+    };
+  });
+}
+$("#estado").onclick = function () { if (M.vista === "fila") late(); else ir("fila"); };
+
+// ------------------------------------------------------------------ suelta: lo anotado sale a la compu en un archivo
+// El archivo es una página que se puede leer (los apuntes en texto) y lleva adentro, en un bloque que el navegador no ejecuta, las
+// mismas órdenes que en casa viajan una por una. La compu solo lee ese bloque (buzon.py). Volver a mandarlo no duplica nada: cada
+// apunte lleva su llave.
+var TOPE_ARCHIVO = 12e6, DIAS_OTRA_VEZ = 7, NOTAS_IDAS = 400;
+function telefono() { var t = caja.lee("telefono", ""); if (!t) { t = azar(8); caja.pon("telefono", t); } return t; }
+function pesoDe(o) { var c = o.cuerpo || {}, n = 600 + (c.texto || "").length * 2; (c.fotos || []).forEach(function (f) { n += f.length; }); return n; }
+function megas(n) { return n < 1e5 ? "menos de 0.1 MB" : (Math.round(n / 1e5) / 10) + " MB"; }
+function loteDe(ops) {   // lo que cabe en un archivo; lo demás va en el siguiente
+  var lote = [], peso = 0;
+  for (var i = 0; i < ops.length; i++) { var w = pesoDe(ops[i]); if (lote.length && peso + w > TOPE_ARCHIVO) break; lote.push(ops[i]); peso += w; }
+  return lote;
+}
+function opLimpia(o) {   // lo que viaja de cada orden: sin las marcas que solo le sirven a este teléfono
+  var c = {}; for (var x in o) if (x !== "k" && x !== "ido" && x !== "idoEn" && x !== "error" && x !== "volatil" && x !== "borrada") c[x] = o[x];
+  return c;
+}
+function armaPaquete(ops, id) {
+  var tabla = {}, orden = [], porProy = {}, notas = 0, fotos = 0, cambios = 0, hecho = ahora();
+  ops.forEach(function (o) {
+    var c = o.cuerpo || {}, pid = o.que === "proyecto" ? o.temp : c.proyecto, p = null;
+    for (var i = 0; i < M.proyectos.length; i++) if (M.proyectos[i].id === pid) p = M.proyectos[i];
+    if (pid && !tabla[pid]) {
+      tabla[pid] = { id: pid, nombre: p ? p.nombre : (o.nombre || ""), modo: p ? p.modo : (o.modo || "arquitectura") };
+      if (p && p.llave) tabla[pid].llave = p.llave; else if (o.que === "proyecto" && o.llave) tabla[pid].llave = o.llave;
+      orden.push(pid);
+    }
+    if (o.que === "nota") { notas++; fotos += (c.fotos || []).length; (porProy[pid] = porProy[pid] || []).push(c); } else if (o.que === "cambiar") cambios++;
+  });
+  var legible = orden.filter(function (pid) { return porProy[pid]; }).map(function (pid) {
+    return "<h2>" + esc(tabla[pid].nombre || "Proyecto") + "</h2>\n" + porProy[pid].map(function (c) {
+      return "<p><b>" + esc(TIPOS[c.tipo] || "Nota") + " · " + esc((c.creada || "").replace("T", " ").slice(0, 16)) + "</b>" + (c.pregunta ? "<br><i>" + esc(c.pregunta) + "</i>" : "") +
+        (c.texto ? "<br>" + esc(c.texto).replace(/\n/g, "<br>") : "") + (c.fotos && c.fotos.length ? "<br>(" + c.fotos.length + (c.fotos.length === 1 ? " foto)" : " fotos)") : "") + "</p>";
+    }).join("\n");
+  }).join("\n");
+  // «conoce»: los proyectos que este teléfono tiene en su lista (los de la compu por su id; los creados aquí, por su llave).
+  // Así la compu sabe que uno nuevo de nombre parecido a uno de esos no es un descuido, y no pregunta
+  var conoce = M.proyectos.map(function (p) { return p.id.charAt(0) !== "_" ? p.id : (p.llave ? "ll:" + p.llave : ""); }).filter(function (x) { return x; }).slice(0, 600);
+  var datos = { mesa: "apuntes-del-celular", version: 1, paquete: id, hecho: hecho, telefono: telefono(), proyectos: orden.map(function (k) { return tabla[k]; }), conoce: conoce, ops: ops.map(opLimpia) };
+  var texto = '<!doctype html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Apuntes del celular · Mesa de proyectos</title></head>\n' +
+    '<body style="font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; color: #0d0e10">\n<h1 style="font-size: 22px">Apuntes del celular</h1>\n' +
+    "<p>Archivo de la página para anotar de Mesa de proyectos, hecho el " + esc(hecho.replace("T", " a las ").slice(0, 22)) + ". Guárdalo en tu Google Drive o en la nube que tengas en la compu: " +
+    "al abrir Mesa de proyectos lo encuentra y pone cada apunte en la Bitácora de su proyecto. No hace falta abrirlo.</p>\n" + legible +
+    '\n<scr' + 'ipt type="application/json" id="mesa-apuntes-del-celular">' + JSON.stringify(datos).replace(/</g, "\\u003c") + '</scr' + 'ipt>\n</body></html>\n';
+  var nombre = "mesa-apuntes-" + hecho.slice(0, 10).replace(/-/g, "") + "-" + hecho.slice(11, 16).replace(":", "") + "-" + id.slice(-4), html = null;
+  try { html = new File([texto], nombre + ".html", { type: "text/html" }); } catch (e) { html = null; }   // navegador sin «File»: queda guardarlo
+  return { id: id, nombre: nombre, texto: texto, html: html, ops: ops, notas: notas, fotos: fotos, cambios: cambios, peso: texto.length };
+}
+function seComparte(f) { try { return !!(f && navigator.share && navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { return false; } }
+function archivoPara(p) {   // la página tal cual o, si el teléfono no deja compartir páginas, lo mismo como texto (la compu lee los dos)
+  if (seComparte(p.html)) return p.html;
+  var t = null; try { t = new File([p.texto], p.nombre + ".txt", { type: "text/plain" }); } catch (e) { t = null; }
+  return seComparte(t) ? t : null;
+}
+function cuentaDe(p) {
+  var partes = [];
+  if (p.notas) partes.push(p.notas === 1 ? "1 apunte" : p.notas + " apuntes");
+  if (p.fotos) partes.push(p.fotos === 1 ? "1 foto" : p.fotos + " fotos");
+  if (p.cambios) partes.push(p.cambios === 1 ? "1 corrección" : p.cambios + " correcciones");
+  return partes.join(", ") || "proyectos nuevos";
+}
+function yaSalio(p) {   // el archivo ya está fuera del teléfono: lo que llevaba deja de contar como «por mandar», pero se queda para verlo
+  var cuando = ahora();
+  p.ops.forEach(function (o) { o.ido = p.id; o.idoEn = cuando; if (!o.volatil) fila.cambia(o); });
+  var l = caja.lee("paquetes", []); l.unshift({ id: p.id, cuando: cuando, notas: p.notas, fotos: p.fotos, cambios: p.cambios }); caja.pon("paquetes", l.slice(0, 12));
+  M.paquete = null; M.bajado = null; pintaEstado();
+  aviso("Listo. Al abrir Mesa de proyectos en tu compu, lo va a encontrar.", false, 6000);
+  if (M.vista === "fila") pinta();
+}
+function baja(p) {
+  try {
+    var u = URL.createObjectURL(p.html || new Blob([p.texto], { type: "text/html" })), a = document.createElement("a");
+    a.href = u; a.download = p.nombre + ".html"; a.style.display = "none"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    return true;
+  } catch (e) { aviso("No se pudo guardar el archivo aquí.", true); return false; }
+}
+function guarda(p, otraVez) {   // el archivo a las descargas del teléfono; como no se sabe si quedó, se pregunta antes de darlo por mandado
+  if (!baja(p)) return;
+  if (otraVez) return aviso("Se guardó otra vez el archivo: mándalo como puedas.", false, 6000);
+  M.bajado = p; pinta();
+}
+function comparte(p, otraVez) {   // por la hoja de compartir del teléfono; donde no hay, se guarda como archivo
+  var f = archivoPara(p), sale;
+  if (!f) return guarda(p, otraVez);
+  try { sale = navigator.share({ files: [f] }); } catch (e) { return guarda(p, otraVez); }
+  sale.then(function () { if (otraVez) aviso("Mandado otra vez."); else yaSalio(p); }, function (e) {
+    if (e && e.name === "AbortError") return aviso("No se mandó nada: sigue guardado aquí.");
+    aviso("No se pudo abrir «Compartir»: usa «Guardar el archivo».", true, 8000);
+  });
+}
+function deHace(iso) { var t = new Date(iso).getTime(); return isNaN(t) ? 0 : Date.now() - t; }
+function vistaMandar() {
+  var pend = M.fila.filter(function (o) { return !o.ido; }), n = pend.length, idos = caja.lee("paquetes", []);
+  app.innerHTML = '<section class="tarjeta filav"><h1>' + (n ? (n === 1 ? "1 por mandar a tu compu" : n + " por mandar a tu compu") : "Todo está mandado") + '</h1>' +
+    '<p>' + (n ? "Sale en un archivo. Mándalo a tu <b>Google Drive</b> o a la nube que tengas en la compu: al abrir Mesa de proyectos allá, lo encuentra solo y pone cada apunte en la Bitácora de su proyecto."
+      : "No queda nada guardado solo en este teléfono.") + '</p>' +
+    (n ? '<p class="ayuda" id="m-peso">Preparando el archivo…</p>' +
+      (M.bajado ? '<p>¿Se guardó el archivo «' + esc(M.bajado.nombre) + '.html»?</p><div class="pie"><button type="button" class="sec" id="m-no">No</button><button type="button" class="pri" id="m-si">Sí, ya lo tengo</button></div>'
+        : '<div class="pie manda"><button type="button" class="sec" id="m-baja" disabled>Guardar el archivo</button><button type="button" class="pri" id="m-manda" disabled>Mandar a mi compu</button></div>') +
+      '<ul class="pend">' + pend.map(function (o, i) {
+        var c = o.cuerpo || {}, que = o.que === "proyecto" ? "Proyecto nuevo: " + o.nombre : o.que === "cambiar" ? (c.borrada ? "Borrar un apunte" : "Corrección: " + c.texto) : (c.texto || c.pregunta || "Foto");
+        return '<li><b>' + esc(o.que === "proyecto" ? "" : nombreDe(c.proyecto)) + '</b><span>' + esc(String(que).slice(0, 140)) + '</span><button type="button" class="lnk" data-saca="' + i + '">Quitar</button></li>';
+      }).join("") + '</ul><button type="button" class="lnk" id="f-copia">Copiar como texto</button>' : "") +
+    (idos.length ? '<h2>Lo ya mandado</h2><ul class="pend">' + idos.map(function (p, i) {
+      var otra = deHace(p.cuando) < DIAS_OTRA_VEZ * 864e5 && M.fila.some(function (o) { return o.ido === p.id; });
+      return '<li><b>' + esc(diaLargo(p.cuando) + " · " + (p.cuando || "").slice(11, 16)) + '</b><span>' + esc(cuentaDe(p)) + '</span>' + (otra ? '<button type="button" class="lnk" data-otra="' + i + '">Mandar otra vez</button>' : "") + '</li>';
+    }).join("") + '</ul>' : "") +
+    '<details class="como"><summary>¿Cómo llega a la compu?</summary><ol>' +
+    '<li>Toca «Mandar a mi compu» y elige <b>Drive</b> (Guardar en Drive). Déjalo en «Mi unidad»: ahí es donde la compu busca primero.</li>' +
+    '<li>En la compu, con Google Drive para escritorio, abre Mesa de proyectos: encuentra el archivo y acomoda los apuntes sola. También busca en OneDrive, iCloud y Dropbox.</li>' +
+    '<li>¿Sin nube en la compu? Mándate el archivo como quieras (WhatsApp, correo, cable) y en la compu suéltalo en <b>Ajustes</b> › <b>Conectar un celular</b>.</li>' +
+    '<li>Mientras no lo mandes, lo anotado vive solo en este teléfono: mándalo seguido.</li></ol></details>' +
+    '<button type="button" class="lnk salir" id="f-vuelve">Volver</button></section>';
+  $("#f-vuelve").onclick = function () { ir(proyecto() ? "proyecto" : "proyectos", true); };
+  $$("[data-otra]", app).forEach(function (b) {
+    b.onclick = function () {
+      var p = idos[+b.getAttribute("data-otra")]; if (!p) return;
+      comparte(armaPaquete(M.fila.filter(function (o) { return o.ido === p.id && !o.borrada; }), p.id), true);   // lo borrado después no vuelve a salir
+    };
+  });
+  if (!n) return;
+  $("#f-copia").onclick = function () { aviso(copia(textoDeFila()) ? "Copiado: pégalo donde quieras guardarlo." : "No se pudo copiar aquí.", false, 5000); };
+  $$("[data-saca]", app).forEach(function (b) {
+    b.onclick = function () {
+      if (!b.getAttribute("data-seguro")) { b.setAttribute("data-seguro", "1"); b.textContent = "Sí, quitar (se pierde)"; b.className = "lnk peligro"; return; }
+      var op = pend[+b.getAttribute("data-saca")]; if (!op) return;
+      M.bajado = null; quita(op).then(function () { pinta(); });
+    };
+  });
+  if (M.bajado) {
+    $("#m-peso").textContent = "El archivo lleva " + cuentaDe(M.bajado) + " (" + megas(M.bajado.peso) + ").";
+    $("#m-si").onclick = function () { yaSalio(M.bajado); };
+    $("#m-no").onclick = function () { M.bajado = null; pinta(); };
+    return;
+  }
+  setTimeout(function () {   // el archivo se arma ya, para que al tocar «Mandar» la hoja de compartir abra en el mismo toque
+    if (M.vista !== "fila" || !$("#m-manda")) return;
+    var lote = loteDe(pend), resto = n - lote.length;
+    if (!M.paquete) M.paquete = armaPaquete(lote, "p" + Date.now().toString(36) + azar(5));
+    var p = M.paquete;
+    $("#m-peso").textContent = "El archivo lleva " + cuentaDe(p) + " (" + megas(p.peso) + ")." + (resto ? (resto === 1 ? " Queda 1" : " Quedan " + resto) + " para el siguiente archivo: al mandar este, sigue el otro." : "");
+    $("#m-baja").disabled = false; $("#m-manda").disabled = false;
+    $("#m-manda").onclick = function () { comparte(p); };
+    $("#m-baja").onclick = function () { guarda(p); };
+  }, 30);
+}
+// La compu pasa su lista de proyectos después del «#» del enlace (lo que va ahí no viaja a ningún servidor): se suma a la de aquí
+function tomaLista(pegado) {   // «pegado»: el enlace escrito a mano en la página (la app instalada en iPhone no comparte almacén con Safari)
+  var m = /[#&]p=([A-Za-z0-9_-]+)/.exec(pegado == null ? (location.hash || "") : String(pegado));
+  if (!m) { if (pegado != null) aviso("Eso no es el enlace con tus proyectos: cópialo otra vez en la compu.", true, 7000); return false; }
+  if (pegado == null) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* se queda en la barra */ } }
+  var lista = null;
+  try {
+    var b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";   // la compu lo manda sin relleno; hay teléfonos viejos que lo exigen
+    var crudo = atob(b64), pct = "";
+    for (var i = 0; i < crudo.length; i++) pct += "%" + ("0" + crudo.charCodeAt(i).toString(16)).slice(-2);
+    lista = JSON.parse(decodeURIComponent(pct));
+  } catch (e) { lista = null; }
+  if (!lista || !lista.length) { aviso("Ese enlace venía incompleto: no se pudo leer la lista de proyectos.", true, 7000); return false; }
+  var nuevos = 0;
+  lista.forEach(function (x) {
+    var id = String((x && x[0]) || ""), nombre = String((x && x[1]) || "").slice(0, 160), modo = x && x[2] === "i" ? "industrial" : "arquitectura";
+    if (!id || !nombre || esTemp(id)) return;
+    var ya = M.proyectos.filter(function (p) { return p.id === id; })[0];
+    if (ya) { ya.nombre = nombre; ya.modo = modo; ya.deCompu = true; return; }
+    var gemelo = M.proyectos.filter(function (p) { return esTemp(p.id) && p.modo === modo && llano(p.nombre) === llano(nombre); })[0];
+    if (gemelo) {   // el que se creó aquí con ese nombre es el de la compu: ya no hace falta pedirle que lo cree
+      var temp = gemelo.id; cambiaId(temp, id); gemelo.nombre = nombre; gemelo.deCompu = true;
+      M.fila.filter(function (o) { return o.que === "proyecto" && o.temp === temp && !o.ido; }).forEach(function (o) { quita(o); });
+      return;
+    }
+    M.proyectos.push({ id: id, nombre: nombre, modo: modo, apuntes: 0, deCompu: true }); nuevos++;
+  });
+  caja.pon("proyectos", M.proyectos);
+  aviso(nuevos ? (nuevos === 1 ? "Llegó 1 proyecto de tu compu." : "Llegaron " + nuevos + " proyectos de tu compu.") : "Tu lista de proyectos ya estaba al día.", false, 5000);
+  return true;
+}
+// Lo mandado hace más de una semana suelta sus fotos (ya están en la compu) y las órdenes viejas se van: el teléfono no se llena
+function limpiaIdos() {
+  var idas = 0;
+  M.fila.slice().reverse().forEach(function (o) {
+    if (!o.ido) return;
+    var vieja = deHace(o.idoEn) > DIAS_OTRA_VEZ * 864e5;
+    if (o.que === "nota" && !o.borrada) { idas++; if (idas > NOTAS_IDAS) return void quita(o); }
+    if (!vieja) return;
+    if (o.que !== "nota" || o.borrada) return void quita(o);
+    if (o.cuerpo.fotos && o.cuerpo.fotos.length) { o.cuerpo.nf = o.cuerpo.fotos.length; delete o.cuerpo.fotos; if (!o.volatil) fila.cambia(o); }
+  });
+}
+
+// ------------------------------------------------------------------ arranque
+function tomaLlave() {   // la llave llega después del «#» de la dirección (así no viaja en la petición) y se quita de la barra
+  var m = /[#&]k=([A-Za-z0-9_-]{16,80})/.exec(location.hash || "");
+  if (m) { caja.pon("llave", m[1]); M.llave = m[1]; try { history.replaceState(null, "", location.pathname); } catch (e) { /* se queda en la barra */ } }
+  else M.llave = caja.lee("llave", "") || "";
+}
+function arranca() {
+  M.proyectos = caja.lee("proyectos", []); M.pid = caja.lee("pid", "");
+  if (SUELTO) {
+    tomaLista(); limpiaIdos();
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* el navegador decide solo */ }
+    return ir(proyecto() ? "proyecto" : "proyectos", true);
+  }
+  if (!M.llave) return ir("enlazar", true);
+  ir(proyecto() ? "proyecto" : "proyectos", true);
+  saluda().then(function (si) { if (si) { traeProyectos(); manda(); } });
+}
+if (!SUELTO) tomaLlave();
+else if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").then(null, function () { /* sin él, abrir pide internet */ }); } catch (e) { /* igual */ } }
+window.addEventListener("hashchange", function () { if (SUELTO && /[#&]p=/.test(location.hash || "")) { tomaLista(); if (M.vista === "proyectos") pinta(); } });
+fila.todas().then(function (ops) { M.fila = ops || []; arranca(); });
+setInterval(late, 20000);
+window.addEventListener("online", late); window.addEventListener("focus", late); window.addEventListener("pageshow", late);
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) return late();
+  var t = $("#texto"); if (t && M.vista === "proyecto") caja.pon("borrador." + M.pid, t.value);   // al salir de la página no se pierde lo que se estaba escribiendo
+  var r = $("#resp"); if (r && M.vista === "guia" && proyecto()) { var g = caja.lee("guia." + M.pid, null); if (g) { var q = (GUIA[proyecto().modo] || GUIA.arquitectura)[Math.max(0, Math.min(g.paso, (GUIA[proyecto().modo] || GUIA.arquitectura).length - 1))]; g.borrador = { c: q.c, t: r.value }; caja.pon("guia." + M.pid, g); } }
+});
+window.MESA_ANOTAR = M;   // para las pruebas
+})();
+</script>
+</body>
+</html>
